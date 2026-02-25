@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language id="http" _name="HTTP" version="2.0" _section="Others">
+  <metadata>
+    <property name="mimetypes">message/http;application/http</property>
+    <property name="globs">*.http;*.rest</property>
+    <property name="line-comment-start">#</property>
+    <property name="block-comment-start">/*</property>
+    <property name="block-comment-end">*/</property>
+  </metadata>
+
+  <styles>
+    <style id="method" _name="Method" map-to="def:keyword"/>
+    <style id="header" _name="Header" map-to="def:type"/>
+    <style id="value" _name="Value" map-to="def:string"/>
+    <style id="url" _name="URL" map-to="def:identifier"/>
+    <style id="variable" _name="Variable" map-to="def:preprocessor"/>
+  </styles>
+
+  <definitions>
+    <context id="http">
+      <include>
+        
+        <!-- HTTP Methods (GET, POST, etc.) -->
+        <context id="methods" style-ref="method">
+          <match>^(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|CONNECT|TRACE)\b</match>
+        </context>
+
+        <!-- Headers (Content-Type: application/json) -->
+        <context id="headers">
+          <match>^([a-zA-Z0-9-]+):(.+)$</match>
+          <include>
+            <context sub-pattern="1" style-ref="header"/>
+            <context sub-pattern="2" style-ref="value"/>
+          </include>
+        </context>
+
+        <!-- URL (basic matching) -->
+        <context id="url" style-ref="url">
+          <match>(https?://[a-zA-Z0-9./?&amp;=_%-]+)</match>
+        </context>
+
+        <!-- Variables (@variable) -->
+        <context id="variables" style-ref="variable">
+            <match>@([a-zA-Z0-9_]+)</match>
+        </context>
+
+        <!-- Comments -->
+        <context id="comment" style-ref="def:comment">
+             <start>#</start>
+             <end>$</end>
+        </context>
+
+        <!-- JSON Body -->
+        <context ref="json:object"/>
+        <context ref="json:array"/>
+        
+      </include>
+    </context>
+  </definitions>
+</language>
